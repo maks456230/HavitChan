@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HavitChan — Микроблог-имиджборд</title>
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    padding: 0 8px 40px 8px;
+    background-color: #FFFFEE;
+    background-image:
+      linear-gradient(rgba(200, 170, 130, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200, 170, 130, 0.08) 1px, transparent 1px);
+    background-size: 16px 16px;
+    color: #800000;
+    font-family: "Times New Roman", Times, Georgia, serif;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  a {
+    color: #0000EE;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  a:visited { color: #551A8B; }
+  a:hover { color: #DD0000; }
+
+  hr {
+    border: 0;
+    border-top: 1px solid #D9BFB7;
+    height: 1px;
+    margin: 12px 0;
+  }
+
+  /* Classic top nav bar */
+  .board-nav {
+    font-family: Arial, Tahoma, sans-serif;
+    font-size: 11px;
+    padding: 4px 6px;
+    background: #F0E0D6;
+    border-bottom: 1px solid #D9BFB7;
+    margin: 0 -8px 8px -8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .board-nav a {
+    color: #800000;
+    text-decoration: none;
+    font-weight: bold;
+    padding: 0 2px;
+  }
+  .board-nav a:hover,
+  .board-nav a.active {
+    color: #FFFFFF;
+    background: #800000;
+  }
+
+  /* Header / Banner */
+  .header-box {
+    text-align: center;
+    margin: 10px auto 12px auto;
+    max-width: 780px;
+  }
+  .banner {
+    display: inline-block;
+    background: #000080;
+    color: #FFFF00;
+    border: 3px outset #C0C0C0;
+    padding: 8px 20px;
+    margin-bottom: 6px;
+    font-family: "Courier New", Courier, monospace;
+    letter-spacing: 2px;
+    box-shadow: 3px 3px 0 #808080;
+  }
+  .banner-title {
+    font-size: 24px;
+    font-weight: bold;
+    text-shadow: 2px 2px 0 #FF0000;
+  }
+  .banner-sub {
+    font-size: 11px;
+    color: #00FFFF;
+    margin-top: 2px;
+  }
+  .board-title {
+    font-size: 26px;
+    font-weight: bold;
+    color: #AF0A0F;
+    margin: 6px 0 2px 0;
+    letter-spacing: 1px;
+    font-family: Tahoma, Arial, sans-serif;
+  }
+  .board-desc {
+    font-size: 12px;
+    color: #800000;
+    font-family: Arial, sans-serif;
+  }
+
+  .marquee-wrap {
+    max-width: 780px;
+    margin: 8px auto;
+    background: #000000;
+    color: #00FF00;
+    border: 2px inset #808080;
+    font-family: "Courier New", monospace;
+    font-size: 12px;
+    padding: 2px 4px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .marquee-text {
+    display: inline-block;
+    padding-left: 100%;
+    animation: scroll-left 22s linear infinite;
+  }
+  .marquee-wrap:hover .marquee-text {
+    animation-play-state: paused;
+  }
+  @keyframes scroll-left {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
+  }
+
+  /* Classic 90s Buttons & Inputs */
+  button, input[type="submit"] {
+    font-family: "MS Sans Serif", Arial, sans-serif;
+    font-size: 12px;
+    color: #000000;
+    background: #C0C0C0;
+    border: 2px outset #FFFFFF;
+    padding: 2px 10px;
+    cursor: pointer;
+  }
+  button:active, input[type="submit"]:active {
+    border: 2px inset #FFFFFF;
+  }
+  button:hover {
+    background: #D4D0C8;
+  }
+
+  input[type="text"], textarea, select {
+    font-family: Arial, "Courier New", sans-serif;
+    font-size: 12px;
+    background: #FFFFFF;
+    color: #000000;
+    border: 2px inset #D9BFB7;
+    padding: 3px 4px;
+  }
+  input[type="text"]:focus, textarea:focus, select:focus {
+    outline: 1px solid #000080;
+  }
+
+  /* Post Form */
+  .post-form-wrap {
+    margin: 10px auto;
+    max-width: 520px;
+    text-align: center;
+  }
+  .post-form-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 6px auto 0 auto;
+    text-align: left;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+  }
+  .post-form-table td {
+    padding: 3px 4px;
+    vertical-align: top;
+  }
+  .post-form-table td.label {
+    background: #EA8;
+    border: 1px solid #800;
+    font-weight: bold;
+    color: #800000;
+    width: 95px;
+    white-space: nowrap;
+  }
+  .post-form-table td.field input[type="text"],
+  .post-form-table td.field textarea {
+    width: 100%;
+  }
+  .post-form-table td.field textarea {
+    height: 85px;
+    resize: vertical;
+  }
+
+  .sticker-picker {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-top: 3px;
+  }
+  .sticker-btn {
+    padding: 2px 5px;
+    font-size: 11px;
+    background: #F0E0D6;
+    border: 1px outset #FFFFFF;
+  }
+  .sticker-btn.selected {
+    background: #000080;
+    color: #FFFF00;
+    border: 1px inset #FFFFFF;
+  }
+
+  /* Toolbar */
+  .toolbar {
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 4px 2px;
+  }
+
+  /* Threads */
+  .thread {
+    margin: 10px 0 16px 0;
+    clear: both;
+  }
+  .thread::after {
+    content: "";
+    display: table;
+    clear: both;
+  }
+
+  .post-op {
+    margin-bottom: 6px;
+  }
+  .post-reply-wrap {
+    display: block;
+    margin: 3px 0;
+  }
+  .reply-arrows {
+    color: #800000;
+    float: left;
+    margin-right: 4px;
+    font-family: Arial, sans-serif;
+    user-select: none;
+  }
+  .post-reply {
+    display: inline-block;
+    max-width: calc(100% - 26px);
+    background: #F0E0D6;
+    border: 1px solid #D9BFB7;
+    border-right: 2px solid #D9BFB7;
+    border-bottom: 2px solid #D9BFB7;
+    padding: 4px 8px 6px 8px;
+    vertical-align: top;
+  }
+  .post-reply.highlight {
+    background: #F0C0B0;
+    border-color: #BA9DBF;
+  }
+
+  .post-header {
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+  .subject {
+    color: #CC1105;
+    font-weight: bold;
+  }
+  .name {
+    color: #117743;
+    font-weight: bold;
+  }
+  .trip {
+    color: #228854;
+    font-weight: normal;
+  }
+  .sage-tag {
+    color: #000080;
+    font-weight: bold;
+    font-size: 10px;
+    border: 1px solid #000080;
+    padding: 0 2px;
+    margin-left: 3px;
+  }
+  .post-num a {
+    color: #800000;
+    text-decoration: none;
+  }
+  .post-num a:hover {
+    color: #DD0000;
+    text-decoration: underline;
+  }
+
+  .file-info {
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    color: #800000;
+    margin-bottom: 3px;
+  }
+  .post-img {
+    float: left;
+    margin: 2px 12px 6px 0;
+    border: 1px solid #800000;
+    background: #FFFFFF;
+    max-width: 180px;
+    max-height: 180px;
+    cursor: pointer;
+  }
+  .post-img.expanded {
+    max-width: 100%;
+    max-height: 600px;
+    float: none;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .sticker-art {
+    float: left;
+    margin: 2px 12px 6px 0;
+    border: 2px outset #C0C0C0;
+    background: #FFFFFF;
+    padding: 4px;
+    width: 96px;
+    height: 96px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .post-message {
+    font-family: "Times New Roman", Times, Georgia, serif;
+    font-size: 14px;
+    color: #800000;
+    margin: 4px 0 2px 4px;
+    word-wrap: break-word;
+    white-space: pre-wrap;
+  }
+  .greentext {
+    color: #789922;
+  }
+  .quotelink {
+    color: #DD0000;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .spoiler {
+    background: #000000;
+    color: #000000;
+    padding: 0 2px;
+  }
+  .spoiler:hover {
+    color: #FFFFFF;
+  }
+
+  .thread-actions {
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    margin-top: 4px;
+    color: #800000;
+  }
+  .omitted-info {
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    color: #707070;
+    margin: 4px 0 4px 18px;
+    font-style: italic;
+  }
+
+  /* Inline Reply Box */
+  .quick-reply {
+    margin: 6px 0 6px 20px;
+    background: #F0E0D6;
+    border: 2px outset #FFFFFF;
+    padding: 6px;
+    max-width: 440px;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+  }
+  .quick-reply-title {
+    background: #000080;
+    color: #FFFFFF;
+    font-weight: bold;
+    padding: 2px 5px;
+    margin: -6px -6px 6px -6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Catalog View */
+  .catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .catalog-card {
+    background: #F0E0D6;
+    border: 2px outset #FFFFFF;
+    padding: 6px;
+    text-align: center;
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .catalog-card:hover {
+    background: #F7EAE2;
+    border-color: #800000;
+  }
+  .catalog-thumb {
+    width: 84px;
+    height: 84px;
+    margin: 0 auto 5px auto;
+    border: 1px solid #800000;
+    background: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .catalog-thumb img {
+    max-width: 100%;
+    max-height: 100%;
+  }
+  .catalog-meta {
+    color: #707070;
+    font-size: 10px;
+    margin-bottom: 3px;
+  }
+  .catalog-snippet {
+    color: #800000;
+    max-height: 60px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Hover Quote Preview */
+  #quote-preview {
+    position: fixed;
+    z-index: 9999;
+    display: none;
+    max-width: 420px;
+    background: #F0E0D6;
+    border: 2px outset #FFFFFF;
+    box-shadow: 3px 3px 0 rgba(0,0,0,0.4);
+    padding: 6px 8px;
+    pointer-events: none;
+  }
+
+  /* Footer & 90s Badges */
+  .footer {
+    text-align: center;
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    color: #800000;
+    margin-top: 24px;
+  }
+  .counter-box {
+    display: inline-block;
+    background: #000000;
+    color: #00FF00;
+    font-family: "Courier New", monospace;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    padding: 2px 8px;
+    border: 2px inset #808080;
+    margin: 6px 0;
+  }
+  .badges {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .badge-88x31 {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 88px;
+    height: 31px;
+    font-family: "Courier New", monospace;
+    font-size: 9px;
+    font-weight: bold;
+    border: 2px outset #FFFFFF;
+    text-align: center;
+    line-height: 1.1;
+  }
+  .blink {
+    animation: blinker 1s step-start infinite;
+  }
+  @keyframes blinker {
+    50% { opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Top Navigation Bar -->
+<div class="board-nav">
+  <div id="board-links">
+    [ <a data-board="all">все</a> /
+      <a data-board="b">/b/</a> -
+      <a data-board="retro">/retro/</a> -
+      <a data-board="tech">/tech/</a> -
+      <a data-board="music">/music/</a> ]
+  </div>
+  <div>
+    [ <a id="toggle-catalog">Каталог</a> ]
+    [ <a id="refresh-board" title="Обновить ленту">Обновить</a> ]
+  </div>
+</div>
+
+<!-- Header -->
+<div class="header-box">
+  <div class="banner">
+    <div class="banner-title">HavitChan</div>
+    <div class="banner-sub">★ Анонимный микроблог-имиджборд образца 1998 года ★</div>
+  </div>
+  <div style="margin:6px auto 8px auto;">
+    <img src="banner.png" alt="ВАЙБКОД ВСЕ НЕ САМ" style="max-width:300px; width:100%; border:3px outset #C0C0C0; box-shadow:3px 3px 0 #808080; display:block; margin:0 auto;">
+  </div>
+  <div class="board-title" id="current-board-title">/b/ — Случайное</div>
+  <div class="board-desc" id="current-board-desc">Свободная микроблог-стена. Пиши что угодно, используй &gt;гринтекст и ||спойлеры||.</div>
+</div>
+
+<!-- 90s Marquee -->
+<div class="marquee-wrap">
+  <span class="marquee-text">
+    *** ДОБРО ПОЖАЛОВАТЬ НА HAVITCHAN *** Сайт лучше всего работает в Netscape Navigator 4.0 при 800x600 *** Используй &gt; для гринтекста, &gt;&gt;№ для цитаты, sage чтобы не бампать тред *** Все посты видны всем посетителям сайта ***
+  </span>
+</div>
+
+<!-- Post Form -->
+<div class="post-form-wrap">
+  <button id="toggle-form-btn">[ Начать новый тред ]</button>
+  <form id="new-thread-form" style="display:none;" autocomplete="off">
+    <table class="post-form-table">
+      <tr>
+        <td class="label">Раздел</td>
+        <td class="field">
+          <select id="post-board">
+            <option value="b">/b/ — Случайное</option>
+            <option value="retro">/retro/ — Ретро 90-е</option>
+            <option value="tech">/tech/ — Технологии</option>
+            <option value="music">/music/ — Музыка</option>
+          </select>
+        </td>
+      </tr>
+      <tr>
+        <td class="label">Имя</td>
+        <td class="field"><input type="text" id="post-name" placeholder="Аноним (или Имя#трипкод)"></td>
+      </tr>
+      <tr>
+        <td class="label">Опции / Email</td>
+        <td class="field"><input type="text" id="post-email" placeholder="sage (не поднимать)"></td>
+      </tr>
+      <tr>
+        <td class="label">Тема</td>
+        <td class="field" style="display:flex; gap:4px;">
+          <input type="text" id="post-subject" placeholder="Заголовок треда">
+          <input type="submit" value="Отправить">
+        </td>
+      </tr>
+      <tr>
+        <td class="label">Сообщение</td>
+        <td class="field">
+          <textarea id="post-message" placeholder=">быть мной&#10;>зашёл на борду из 1998&#10;>неплохо"></textarea>
+        </td>
+      </tr>
+      <tr>
+        <td class="label">Файл / Стикер</td>
+        <td class="field">
+          <input type="file" id="post-image" accept="image/*">
+          <div class="sticker-picker" id="sticker-picker">
+            <button type="button" class="sticker-btn selected" data-sticker="">Нет</button>
+            <button type="button" class="sticker-btn" data-sticker="floppy">💾 Дискета</button>
+            <button type="button" class="sticker-btn" data-sticker="pc">🖥️ ПК</button>
+            <button type="button" class="sticker-btn" data-sticker="cassette">📼 Кассета</button>
+            <button type="button" class="sticker-btn" data-sticker="ufo">🛸 НЛО</button>
+            <button type="button" class="sticker-btn" data-sticker="dialup">☎️ Модем</button>
+          </div>
+        </td>
+      </tr>
+    </table>
+  </form>
+</div>
+
+<hr>
+
+<!-- Toolbar -->
+<div class="toolbar">
+  <div>
+    <label for="search-input">Поиск: </label>
+    <input type="text" id="search-input" placeholder="слово или #номер..." style="width:160px;">
+    <button type="button" id="clear-search" style="padding:1px 6px;">X</button>
+  </div>
+  <div id="stats-info">Тредов: 0 | Постов: 0</div>
+</div>
+
+<hr>
+
+<!-- Main Feed / Catalog -->
+<div id="content-area"></div>
+
+<hr>
+
+<!-- Footer -->
+<div class="footer">
+  <div>Вы посетитель №:</div>
+  <div class="counter-box" id="hit-counter">000492</div>
+  <div style="margin-top:4px;" id="connection-status">
+    Подключение к общему серверу...
+  </div>
+  <div class="badges">
+    <div class="badge-88x31" style="background:#000080; color:#FFFF00;">MADE WITH<br>NOTEPAD</div>
+    <div class="badge-88x31" style="background:#800000; color:#00FFFF;">NETSCAPE<br>NOW! 4.0</div>
+    <div class="badge-88x31" style="background:#008000; color:#FFFFFF;">HTML 3.2<br>VALID ✓</div>
+    <div class="badge-88x31" style="background:#FFFF00; color:#000000;"><span class="blink">★ UNDER ★</span><br>CONSTRUCTION</div>
+  </div>
+  <div style="margin-top:10px; color:#707070;">
+    HavitChan © 1998–2026 • Олдскул жив
+  </div>
+</div>
+
+<!-- Quote Hover Preview -->
+<div id="quote-preview"></div>
+
+<script>
+(() => {
+  const STORAGE_KEY = 'devyanostye_chan_v1';
+  const COUNTER_KEY = 'devyanostye_chan_hits';
+
+  const BOARDS = {
+    all: { title: 'Все разделы', desc: 'Общая микроблог-стена со всех борд сразу.' },
+    b: { title: '/b/ — Случайное', desc: 'Свободная микроблог-стена. Пиши что угодно, используй >гринтекст и ||спойлеры||.' },
+    retro: { title: '/retro/ — Ретро 90-е', desc: 'Кассеты, Dendy, журналы, VHS и тёплый ламповый интернет.' },
+    tech: { title: '/tech/ — Технологии', desc: 'Железо, Windows 98, диалап-модемы и старый софт.' },
+    music: { title: '/music/ — Музыка', desc: 'Пластинки, Winamp, синтвейв и ночные плейлисты.' }
+  };
+
+  // Inline SVG 90s pixel-art stickers (no external requests needed)
+  const STICKERS = {
+    floppy: `<svg width="72" height="72" viewBox="0 0 16 16" shape-rendering="crispEdges">
+      <rect x="1" y="1" width="14" height="14" fill="#1b3c8a"/>
+      <rect x="1" y="1" width="14" height="1" fill="#4f75d6"/>
+      <rect x="4" y="1" width="8" height="5" fill="#c0c0c0"/>
+      <rect x="9" y="2" width="2" height="3" fill="#1b3c8a"/>
+      <rect x="3" y="8" width="10" height="6" fill="#ffffe0"/>
+      <rect x="4" y="10" width="8" height="1" fill="#800000"/>
+      <rect x="4" y="12" width="6" height="1" fill="#000080"/>
+    </svg>`,
+    pc: `<svg width="72" height="72" viewBox="0 0 16 16" shape-rendering="crispEdges">
+      <rect x="2" y="2" width="12" height="9" fill="#d4d0c8"/>
+      <rect x="2" y="2" width="12" height="1" fill="#ffffff"/>
+      <rect x="3" y="3" width="10" height="7" fill="#008080"/>
+      <rect x="4" y="4" width="6" height="1" fill="#ffffff"/>
+      <rect x="4" y="6" width="4" height="1" fill="#00ff00"/>
+      <rect x="6" y="11" width="4" height="1" fill="#808080"/>
+      <rect x="1" y="12" width="14" height="3" fill="#d4d0c8"/>
+      <rect x="11" y="13" width="2" height="1" fill="#00ff00"/>
+    </svg>`,
+    cassette: `<svg width="72" height="72" viewBox="0 0 16 16" shape-rendering="crispEdges">
+      <rect x="1" y="3" width="14" height="10" fill="#222222"/>
+      <rect x="2" y="4" width="12" height="6" fill="#ff9900"/>
+      <rect x="3" y="6" width="10" height="3" fill="#333333"/>
+      <rect x="4" y="7" width="2" height="1" fill="#ffffff"/>
+      <rect x="10" y="7" width="2" height="1" fill="#ffffff"/>
+      <rect x="3" y="11" width="10" height="1" fill="#555555"/>
+    </svg>`,
+    ufo: `<svg width="72" height="72" viewBox="0 0 16 16" shape-rendering="crispEdges">
+      <rect x="0" y="0" width="16" height="16" fill="#000033"/>
+      <rect x="2" y="2" width="1" height="1" fill="#ffffff"/>
+      <rect x="13" y="3" width="1" height="1" fill="#ffff00"/>
+      <rect x="5" y="6" width="6" height="2" fill="#00ffff"/>
+      <rect x="2" y="8" width="12" height="2" fill="#c0c0c0"/>
+      <rect x="4" y="9" width="1" height="1" fill="#ff0000"/>
+      <rect x="7" y="9" width="2" height="1" fill="#00ff00"/>
+      <rect x="11" y="9" width="1" height="1" fill="#ff0000"/>
+      <rect x="6" y="10" width="4" height="5" fill="#00ff00" fill-opacity="0.35"/>
+    </svg>`,
+    dialup: `<svg width="72" height="72" viewBox="0 0 16 16" shape-rendering="crispEdges">
+      <rect x="2" y="6" width="12" height="7" fill="#c0c0c0"/>
+      <rect x="2" y="6" width="12" height="1" fill="#ffffff"/>
+      <rect x="3" y="8" width="2" height="2" fill="#ff0000"/>
+      <rect x="6" y="8" width="2" height="2" fill="#00ff00"/>
+      <rect x="9" y="8" width="2" height="2" fill="#00ff00"/>
+      <rect x="12" y="8" width="1" height="2" fill="#ffff00"/>
+      <rect x="4" y="3" width="8" height="2" fill="#800000"/>
+      <rect x="7" y="5" width="2" height="1" fill="#808080"/>
+    </svg>`
+  };
+
+  function getDefaultData() {
+    return {
+      nextId: 1008,
+      threads: [
+        {
+          id: 1001,
+          board: 'b',
+          name: 'Аноним',
+          trip: '!98old',
+          email: '',
+          subject: 'Добро пожаловать в 1998 год, анон!',
+          message: '>быть мной\n>наконец-то подключился по модему 56k\n>мама не берёт трубку\n>листаю уютную имиджборду в Netscape\n\nПишите сюда свои короткие мысли, истории и ||секретные воспоминания||.',
+          sticker: 'pc',
+          image: null,
+          imageName: null,
+          timestamp: '27/12/98(Вск)21:14:05',
+          bumpedAt: 1004,
+          replies: [
+            {
+              id: 1002,
+              name: 'Аноним',
+              trip: '',
+              email: '',
+              message: '>>1001\n>мама не берёт трубку\nА потом БАЦ — и связь оборвалась на 98% скачивания mp3шки!',
+              sticker: 'dialup',
+              image: null,
+              timestamp: '27/12/98(Вск)21:16:42'
+            },
+            {
+              id: 1003,
+              name: 'Вебмастер',
+              trip: '!sysop',
+              email: 'sage',
+              message: '>>1002\nПодтверждаю, только что догрузил ReGet-ом. Не забывайте про sage, если не хотите бампать тред.',
+              sticker: '',
+              image: null,
+              timestamp: '27/12/98(Вск)21:19:01'
+            }
+          ]
+        },
+        {
+          id: 1004,
+          board: 'retro',
+          name: 'Аноним',
+          trip: '',
+          email: '',
+          subject: 'Лучший носитель информации',
+          message: 'Дискета 3.5 дюйма на 1.44 МБ — вершина инженерной мысли. Щелчок затвора до сих пор успокаивает нервы.',
+          sticker: 'floppy',
+          image: null,
+          imageName: null,
+          timestamp: '27/12/98(Вск)20:40:12',
+          bumpedAt: 1005,
+          replies: [
+            {
+              id: 1005,
+              name: 'Аноним',
+              trip: '',
+              email: '',
+              message: '>>1004\nСогласен, но аудиокассеты с перемотанной карандашом плёнкой тоже легендарны.',
+              sticker: 'cassette',
+              image: null,
+              timestamp: '27/12/98(Вск)20:55:30'
+            }
+          ]
+        },
+        {
+          id: 1006,
+          board: 'music',
+          name: 'DJ_Winamp',
+          trip: '!llama',
+          email: '',
+          subject: 'Что у вас сейчас играет в Winamp?',
+          message: '>включаешь классический скин\n>выкручиваешь эквалайзер буквой V\n>идёшь пить чай с бутербродом\n\nКидайте треки, которые ассоциируются с поздними 90-ми!',
+          sticker: 'cassette',
+          image: null,
+          imageName: null,
+          timestamp: '27/12/98(Вск)19:12:00',
+          bumpedAt: 1006,
+          replies: []
+        },
+        {
+          id: 1007,
+          board: 'tech',
+          name: 'Аноним',
+          trip: '',
+          email: '',
+          subject: 'Windows 98 или всё-таки NT 4.0?',
+          message: 'Кто на чём сидит? Говорят в 98-й наконец нормальная поддержка USB появилась.',
+          sticker: 'ufo',
+          image: null,
+          imageName: null,
+          timestamp: '27/12/98(Вск)18:05:44',
+          bumpedAt: 1007,
+          replies: []
+        }
+      ]
+    };
+  }
+
+  function loadData() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return getDefaultData();
+  }
+
+  function saveData() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+    } catch (e) {
+      alert('Хранилище браузера заполнено (возможно, слишком большая картинка).');
+    }
+  }
+
+  function bumpCounter() {
+    let hits = 492;
+    try {
+      const saved = parseInt(localStorage.getItem(COUNTER_KEY), 10);
+      if (!isNaN(saved)) hits = saved + 1;
+      localStorage.setItem(COUNTER_KEY, String(hits));
+    } catch (e) {}
+    document.getElementById('hit-counter').textContent = String(hits).padStart(6, '0');
+  }
+
+  const state = {
+    data: loadData(),
+    currentBoard: 'all',
+    catalogMode: false,
+    searchQuery: '',
+    selectedSticker: '',
+    openReplyId: null,
+    expandedThreads: {}
+  };
+
+  function formatTimestamp() {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const days = ['Вск', 'Пнд', 'Втр', 'Срд', 'Чтв', 'Птн', 'Сбт'];
+    const yr = String(d.getFullYear()).slice(-2);
+    return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${yr}(${days[d.getDay()]})${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+
+  function parseName(raw) {
+    const val = (raw || '').trim();
+    if (!val) return { name: 'Аноним', trip: '' };
+    const hashIdx = val.indexOf('#');
+    if (hashIdx === -1) return { name: val, trip: '' };
+    const name = val.slice(0, hashIdx).trim() || 'Аноним';
+    const pass = val.slice(hashIdx + 1);
+    let hash = 0;
+    for (let i = 0; i < pass.length; i++) {
+      hash = ((hash << 5) - hash) + pass.charCodeAt(i);
+      hash |= 0;
+    }
+    const trip = '!' + Math.abs(hash).toString(36).slice(0, 6);
+    return { name, trip };
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function formatMessage(raw) {
+    const lines = escapeHtml(raw).split('\n');
+    return lines.map(line => {
+      // Spoilers ||text||
+      let processed = line.replace(/\|\|([^|]+)\|\|/g, '<span class="spoiler" title="Наведите, чтобы открыть спойлер">$1</span>');
+      // Quote links >>1234
+      processed = processed.replace(/&gt;&gt;(\d+)/g, '<a class="quotelink" data-quote="$1">&gt;&gt;$1</a>');
+      // Greentext
+      if (line.startsWith('&gt;') && !line.startsWith('&gt;&gt;')) {
+        processed = `<span class="greentext">${processed}</span>`;
+      }
+      return processed;
+    }).join('\n');
+  }
+
+  function findPostById(id) {
+    const num = Number(id);
+    for (const t of state.data.threads) {
+      if (t.id === num) return t;
+      for (const r of t.replies) {
+        if (r.id === num) return r;
+      }
+    }
+    return null;
+  }
+
+  function renderMedia(item) {
+    if (item.image) {
+      const name = item.imageName ? escapeHtml(item.imageName) : 'image.png';
+      return `<div class="file-info">Файл: <a class="img-toggle">${name}</a></div>
+              <img class="post-img" src="${item.image}" alt="${name}" title="Нажмите, чтобы увеличить/уменьшить">`;
+    }
+    if (item.sticker && STICKERS[item.sticker]) {
+      return `<div class="sticker-art" title="Стикер: ${item.sticker}">${STICKERS[item.sticker]}</div>`;
+    }
+    return '';
+  }
+
+  function renderReplyHtml(reply, threadId) {
+    const sage = (reply.email || '').toLowerCase().includes('sage') ? '<span class="sage-tag">SAGE</span>' : '';
+    return `
+      <div class="post-reply-wrap" id="p${reply.id}">
+        <span class="reply-arrows">&gt;&gt;</span>
+        <div class="post-reply">
+          <div class="post-header">
+            <span class="name">${escapeHtml(reply.name)}</span>
+            ${reply.trip ? `<span class="trip">${escapeHtml(reply.trip)}</span>` : ''}
+            ${sage}
+            <span class="date">${escapeHtml(reply.timestamp)}</span>
+            <span class="post-num">
+              <a class="cite-btn" data-thread="${threadId}" data-id="${reply.id}" title="Цитировать">№${reply.id}</a>
+            </span>
+          </div>
+          ${renderMedia(reply)}
+          <div class="post-message">${formatMessage(reply.message)}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderQuickReplyBox(threadId) {
+    return `
+      <div class="quick-reply" data-thread="${threadId}">
+        <div class="quick-reply-title">
+          <span>Ответ в тред №${threadId}</span>
+          <a class="close-reply-btn" style="color:#FFFF00; text-decoration:none; font-weight:bold;">[X]</a>
+        </div>
+        <form class="reply-form" data-thread="${threadId}" autocomplete="off">
+          <div style="display:flex; gap:4px; margin-bottom:4px;">
+            <input type="text" name="name" placeholder="Аноним" style="flex:1;">
+            <input type="text" name="email" placeholder="sage" style="width:90px;">
+          </div>
+          <textarea name="message" placeholder="Текст ответа... >>${threadId}" style="width:100%; height:70px; margin-bottom:4px;"></textarea>
+          <div style="margin-bottom:4px;">
+            <input type="file" name="image" accept="image/*" style="font-size:11px; max-width:100%;">
+            <div style="margin-top:3px; display:flex; gap:4px; align-items:center; flex-wrap:wrap;">
+              <label style="font-size:11px;">Стикер:</label>
+              <select name="sticker" style="font-size:11px;">
+                <option value="">Нет</option>
+                <option value="floppy">💾 Дискета</option>
+                <option value="pc">🖥️ ПК</option>
+                <option value="cassette">📼 Кассета</option>
+                <option value="ufo">🛸 НЛО</option>
+                <option value="dialup">☎️ Модем</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:10px; color:#707070;">&gt;гринтекст, ||спойлер||</span>
+            <input type="submit" value="Ответить">
+          </div>
+        </form>
+      </div>
+    `;
+  }
+
+  function getFilteredThreads() {
+    let list = state.data.threads.slice();
+    if (state.currentBoard !== 'all') {
+      list = list.filter(t => t.board === state.currentBoard);
+    }
+    const q = state.searchQuery.trim().toLowerCase();
+    if (q) {
+      list = list.filter(t => {
+        if (String(t.id).includes(q.replace('#', ''))) return true;
+        if ((t.subject || '').toLowerCase().includes(q)) return true;
+        if ((t.message || '').toLowerCase().includes(q)) return true;
+        return t.replies.some(r => String(r.id).includes(q.replace('#', '')) || (r.message || '').toLowerCase().includes(q));
+      });
+    }
+    list.sort((a, b) => (b.bumpedAt || b.id) - (a.bumpedAt || a.id));
+    return list;
+  }
+
+  function render() {
+    // Update board header & active link
+    const info = BOARDS[state.currentBoard] || BOARDS.all;
+    document.getElementById('current-board-title').textContent = info.title;
+    document.getElementById('current-board-desc').textContent = info.desc;
+
+    document.querySelectorAll('#board-links a').forEach(a => {
+      a.classList.toggle('active', a.dataset.board === state.currentBoard);
+    });
+    document.getElementById('toggle-catalog').textContent = state.catalogMode ? 'Стена' : 'Каталог';
+
+    const threads = getFilteredThreads();
+    const totalPosts = threads.reduce((sum, t) => sum + 1 + t.replies.length, 0);
+    document.getElementById('stats-info').textContent = `Тредов: ${threads.length} | Постов: ${totalPosts}`;
+
+    const container = document.getElementById('content-area');
+    if (threads.length === 0) {
+      container.innerHTML = `<div style="text-align:center; padding:24px; color:#707070; font-family:Arial,sans-serif;">
+        Тредов пока нет. Нажми «Начать новый тред», чтобы написать первым!
+      </div>`;
+      return;
+    }
+
+    if (state.catalogMode) {
+      container.innerHTML = `<div class="catalog-grid">` + threads.map(t => {
+        let thumb = `<span style="color:#aaa; font-size:10px;">нет пикчи</span>`;
+        if (t.image) thumb = `<img src="${t.image}" alt="">`;
+        else if (t.sticker && STICKERS[t.sticker]) thumb = STICKERS[t.sticker];
+        return `
+          <div class="catalog-card" data-open-thread="${t.id}">
+            <div class="catalog-thumb">${thumb}</div>
+            <div class="catalog-meta">/${t.board}/ • О:${t.replies.length} • №${t.id}</div>
+            ${t.subject ? `<div class="subject" style="margin-bottom:2px;">${escapeHtml(t.subject)}</div>` : ''}
+            <div class="catalog-snippet">${escapeHtml(t.message.slice(0, 90))}${t.message.length > 90 ? '…' : ''}</div>
+          </div>
+        `;
+      }).join('') + `</div>`;
+      return;
+    }
+
+    // Standard 4chan feed view
+    container.innerHTML = threads.map((t, idx) => {
+      const sage = (t.email || '').toLowerCase().includes('sage') ? '<span class="sage-tag">SAGE</span>' : '';
+      const isExpanded = !!state.expandedThreads[t.id];
+      const maxShown = 3;
+      const hiddenCount = t.replies.length - maxShown;
+      const shownReplies = (!isExpanded && hiddenCount > 0) ? t.replies.slice(-maxShown) : t.replies;
+
+      return `
+        <div class="thread" id="p${t.id}">
+          <div class="post-op">
+            <div class="post-header">
+              <span style="font-size:10px; background:#000080; color:#FFFF00; padding:0 3px; margin-right:3px;">/${t.board}/</span>
+              ${t.subject ? `<span class="subject">${escapeHtml(t.subject)}</span> ` : ''}
+              <span class="name">${escapeHtml(t.name)}</span>
+              ${t.trip ? `<span class="trip">${escapeHtml(t.trip)}</span>` : ''}
+              ${sage}
+              <span class="date">${escapeHtml(t.timestamp)}</span>
+              <span class="post-num">
+                <a class="cite-btn" data-thread="${t.id}" data-id="${t.id}" title="Цитировать">№${t.id}</a>
+              </span>
+              <span class="thread-actions">
+                [<a class="open-reply-btn" data-thread="${t.id}">Ответ</a>]
+              </span>
+            </div>
+            ${renderMedia(t)}
+            <div class="post-message">${formatMessage(t.message)}</div>
+          </div>
+
+          ${hiddenCount > 0 && !isExpanded ? `
+            <div class="omitted-info">
+              Пропущено ответов: ${hiddenCount}. <a class="expand-thread-btn" data-thread="${t.id}">Показать все</a>
+            </div>
+          ` : ''}
+
+          ${shownReplies.map(r => renderReplyHtml(r, t.id)).join('')}
+
+          ${state.openReplyId === t.id ? renderQuickReplyBox(t.id) : ''}
+        </div>
+        ${idx < threads.length - 1 ? '<hr>' : ''}
+      `;
+    }).join('');
+  }
+
+  // Event Listeners
+  document.querySelectorAll('#board-links a').forEach(a => {
+    a.addEventListener('click', () => {
+      state.currentBoard = a.dataset.board;
+      state.catalogMode = false;
+      if (state.currentBoard !== 'all') {
+        document.getElementById('post-board').value = state.currentBoard;
+      }
+      render();
+    });
+  });
+
+  document.getElementById('toggle-catalog').addEventListener('click', () => {
+    state.catalogMode = !state.catalogMode;
+    render();
+  });
+
+  let serverMode = false;
+
+  async function syncFromServer(bumpHit = false) {
+    try {
+      const res = await fetch('/api/board' + (bumpHit ? '?hit=1' : ''), { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const payload = await res.json();
+      serverMode = true;
+      state.data.threads = payload.threads || [];
+      document.getElementById('hit-counter').textContent = String(payload.hits || 492).padStart(6, '0');
+      const statusEl = document.getElementById('connection-status');
+      if (statusEl) {
+        statusEl.innerHTML = '🟢 <b>Общая стена (онлайн)</b>: сообщения видят все, кто открыл сайт. Автообновление каждые 10 сек.';
+      }
+      render();
+      return true;
+    } catch (e) {
+      serverMode = false;
+      const statusEl = document.getElementById('connection-status');
+      if (statusEl) {
+        statusEl.innerHTML = '🟡 <b>Локальный режим</b>: сервер недоступен, посты сохраняются только в вашем браузере.';
+      }
+      return false;
+    }
+  }
+
+  document.getElementById('refresh-board').addEventListener('click', () => {
+    syncFromServer(false);
+  });
+
+  document.getElementById('toggle-form-btn').addEventListener('click', () => {
+    const form = document.getElementById('new-thread-form');
+    const isHidden = form.style.display === 'none';
+    form.style.display = isHidden ? 'block' : 'none';
+    document.getElementById('toggle-form-btn').textContent = isHidden ? '[ Скрыть форму ]' : '[ Начать новый тред ]';
+  });
+
+  document.querySelectorAll('.sticker-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.sticker-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      state.selectedSticker = btn.dataset.sticker;
+    });
+  });
+
+  document.getElementById('new-thread-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const board = document.getElementById('post-board').value;
+    const { name, trip } = parseName(document.getElementById('post-name').value);
+    const email = document.getElementById('post-email').value.trim();
+    const subject = document.getElementById('post-subject').value.trim();
+    const message = document.getElementById('post-message').value.trim();
+    const fileInput = document.getElementById('post-image');
+
+    if (!message && !subject && !state.selectedSticker && !fileInput.files.length) {
+      alert('Напишите хоть что-нибудь или прикрепите картинку/стикер.');
+      return;
+    }
+
+    const finalize = async (imageDataUrl, imageName) => {
+      if (serverMode) {
+        try {
+          const res = await fetch('/api/threads', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              board,
+              name,
+              trip,
+              email,
+              subject,
+              message: message || '...',
+              sticker: imageDataUrl ? '' : state.selectedSticker,
+              image: imageDataUrl || null,
+              imageName: imageName || null
+            })
+          });
+          const payload = await res.json();
+          if (!res.ok) {
+            alert(payload.error || 'Ошибка отправки поста.');
+            return;
+          }
+          state.data.threads = payload.threads || [];
+        } catch (err) {
+          alert('Не удалось отправить пост на сервер.');
+          return;
+        }
+      } else {
+        const id = state.data.nextId++;
+        state.data.threads.unshift({
+          id,
+          board,
+          name,
+          trip,
+          email,
+          subject,
+          message: message || '...',
+          sticker: imageDataUrl ? '' : state.selectedSticker,
+          image: imageDataUrl || null,
+          imageName: imageName || null,
+          timestamp: formatTimestamp(),
+          bumpedAt: id,
+          replies: []
+        });
+        saveData();
+      }
+      e.target.reset();
+      state.selectedSticker = '';
+      document.querySelectorAll('.sticker-btn').forEach(b => b.classList.toggle('selected', b.dataset.sticker === ''));
+      document.getElementById('new-thread-form').style.display = 'none';
+      document.getElementById('toggle-form-btn').textContent = '[ Начать новый тред ]';
+      state.catalogMode = false;
+      render();
+    };
+
+    if (fileInput.files && fileInput.files[0]) {
+      const file = fileInput.files[0];
+      if (file.size > 1.5 * 1024 * 1024) {
+        alert('Файл слишком большой (максимум 1.5 МБ для сохранения в localStorage).');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => finalize(reader.result, file.name);
+      reader.readAsDataURL(file);
+    } else {
+      finalize(null, null);
+    }
+  });
+
+  document.getElementById('search-input').addEventListener('input', (e) => {
+    state.searchQuery = e.target.value;
+    render();
+  });
+  document.getElementById('clear-search').addEventListener('click', () => {
+    document.getElementById('search-input').value = '';
+    state.searchQuery = '';
+    render();
+  });
+
+  // Delegated clicks inside content area
+  const contentArea = document.getElementById('content-area');
+  const quotePreview = document.getElementById('quote-preview');
+
+  contentArea.addEventListener('click', (e) => {
+    const target = e.target;
+
+    // Catalog card click
+    const card = target.closest('.catalog-card');
+    if (card) {
+      const id = card.dataset.openThread;
+      state.catalogMode = false;
+      render();
+      const el = document.getElementById('p' + id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+
+    // Open reply box
+    if (target.classList.contains('open-reply-btn')) {
+      const tid = Number(target.dataset.thread);
+      state.openReplyId = (state.openReplyId === tid) ? null : tid;
+      render();
+      return;
+    }
+
+    // Close reply box
+    if (target.classList.contains('close-reply-btn')) {
+      state.openReplyId = null;
+      render();
+      return;
+    }
+
+    // Cite post number
+    if (target.classList.contains('cite-btn')) {
+      const tid = Number(target.dataset.thread);
+      const pid = target.dataset.id;
+      state.openReplyId = tid;
+      render();
+      const box = document.querySelector(`.reply-form[data-thread="${tid}"] textarea[name="message"]`);
+      if (box) {
+        box.value += `>>${pid}\n`;
+        box.focus();
+      }
+      return;
+    }
+
+    // Expand omitted replies
+    if (target.classList.contains('expand-thread-btn')) {
+      const tid = Number(target.dataset.thread);
+      state.expandedThreads[tid] = true;
+      render();
+      return;
+    }
+
+    // Toggle image size
+    if (target.classList.contains('post-img')) {
+      target.classList.toggle('expanded');
+      return;
+    }
+
+    // Quote link jump
+    if (target.classList.contains('quotelink')) {
+      const pid = target.dataset.quote;
+      const el = document.getElementById('p' + pid);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const box = el.querySelector('.post-reply') || el;
+        box.classList.add('highlight');
+        setTimeout(() => box.classList.remove('highlight'), 1500);
+      }
+      return;
+    }
+  });
+
+  // Reply form submit
+  contentArea.addEventListener('submit', async (e) => {
+    if (!e.target.classList.contains('reply-form')) return;
+    e.preventDefault();
+    const tid = Number(e.target.dataset.thread);
+    const thread = state.data.threads.find(t => t.id === tid);
+    if (!thread) return;
+
+    const { name, trip } = parseName(e.target.name.value);
+    const email = e.target.email.value.trim();
+    const message = e.target.message.value.trim();
+    const sticker = e.target.sticker ? e.target.sticker.value : '';
+    const fileInput = e.target.image;
+    const hasFile = fileInput && fileInput.files && fileInput.files[0];
+
+    if (!message && !sticker && !hasFile) {
+      alert('Введите текст ответа или прикрепите картинку/стикер.');
+      return;
+    }
+
+    const sendReply = async (imageDataUrl, imageName) => {
+      const finalMsg = message || '...';
+      const finalSticker = imageDataUrl ? '' : sticker;
+      if (serverMode) {
+        try {
+          const res = await fetch(`/api/threads/${tid}/replies`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name,
+              trip,
+              email,
+              message: finalMsg,
+              sticker: finalSticker,
+              image: imageDataUrl || null,
+              imageName: imageName || null
+            })
+          });
+          const payload = await res.json();
+          if (!res.ok) {
+            alert(payload.error || 'Ошибка отправки ответа.');
+            return;
+          }
+          state.data.threads = payload.threads || [];
+        } catch (err) {
+          alert('Не удалось отправить ответ на сервер.');
+          return;
+        }
+      } else {
+        const id = state.data.nextId++;
+        thread.replies.push({
+          id,
+          name,
+          trip,
+          email,
+          message: finalMsg,
+          sticker: finalSticker,
+          image: imageDataUrl || null,
+          imageName: imageName || null,
+          timestamp: formatTimestamp()
+        });
+        if (!email.toLowerCase().includes('sage')) {
+          thread.bumpedAt = id;
+        }
+        saveData();
+      }
+      state.openReplyId = null;
+      render();
+    };
+
+    if (hasFile) {
+      const file = fileInput.files[0];
+      if (file.size > 1.5 * 1024 * 1024) {
+        alert('Файл слишком большой (максимум 1.5 МБ).');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => sendReply(reader.result, file.name);
+      reader.readAsDataURL(file);
+    } else {
+      sendReply(null, null);
+    }
+  });
+
+  // Hover quote preview
+  contentArea.addEventListener('mouseover', (e) => {
+    if (!e.target.classList.contains('quotelink')) return;
+    const post = findPostById(e.target.dataset.quote);
+    if (!post) return;
+    quotePreview.innerHTML = `
+      <div class="post-header">
+        <span class="name">${escapeHtml(post.name)}</span>
+        <span class="date">${escapeHtml(post.timestamp)}</span>
+        <span>№${post.id}</span>
+      </div>
+      <div class="post-message">${formatMessage(post.message)}</div>
+    `;
+    quotePreview.style.display = 'block';
+  });
+  contentArea.addEventListener('mousemove', (e) => {
+    if (quotePreview.style.display === 'block') {
+      const x = Math.min(e.clientX + 16, window.innerWidth - 440);
+      const y = Math.min(e.clientY + 16, window.innerHeight - 160);
+      quotePreview.style.left = Math.max(8, x) + 'px';
+      quotePreview.style.top = Math.max(8, y) + 'px';
+    }
+  });
+  contentArea.addEventListener('mouseout', (e) => {
+    if (e.target.classList.contains('quotelink')) {
+      quotePreview.style.display = 'none';
+    }
+  });
+
+  bumpCounter();
+  render();
+  syncFromServer(true);
+  setInterval(() => {
+    if (serverMode && state.openReplyId === null) {
+      syncFromServer(false);
+    }
+  }, 10000);
+})();
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a7098329badbe4d1',t:'MTc5ODM4Njk1NQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a7098329badbe4d1',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
